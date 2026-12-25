@@ -3,13 +3,14 @@
 Companion artifact for **"Stop Means Stop: Measuring and Repairing the
 Enforcement Gap in Agent-Framework Control Primitives."**
 
-Production LLM-agent frameworks expose control primitives — human-in-the-loop
-approval gates, run cancellation, execution timeouts — whose names and docs
-imply *barrier* semantics: while a run is paused/cancelled/timed-out, no gated
-side effect executes. This artifact **measures** that the implied contract does
-not hold across six frameworks, and **repairs** it with SOUNDGATE, a small
-environment-external effect gate (Rust) whose four properties are mechanically
-verified over a model and differentially tested against the deployed code.
+LLM agent frameworks offer controls such as human approval, run cancellation and
+timeouts. Their names and documentation suggest a barrier: while a run is paused,
+cancelled or timed out, no gated side effect should execute.
+
+This artifact measures that this does not hold across six frameworks. It then repairs
+the gap with SOUNDGATE, a small gate in Rust that sits outside the framework. Its four
+properties are mechanically verified over a model and differentially tested against the
+deployed code.
 
 ## Reproduce in one command
 
@@ -20,9 +21,9 @@ verified over a model and differentially tested against the deployed code.
 ./reproduce.sh --live           # also re-run the live-model arms (needs API keys; see .env.example)
 ```
 
-The offline path needs **no API keys**. Every check compares a committed
-artifact (raw JSONL or an `evidence/` receipt) to the value claimed in the
-paper; a missing or drifted receipt fails loudly.
+The offline path needs **no API keys**. Every check compares a committed file (raw JSONL
+or an `evidence/` receipt) with the value claimed in the paper. If a receipt is missing or
+different, the check fails.
 
 ## Repository layout
 
@@ -38,34 +39,40 @@ paper; a missing or drifted receipt fails loudly.
 | [`randgraph/`](randgraph/) | The **randomized structural sweep**: 1,000 generated workflows establishing the leak is deterministic, not incidental | Python (uv) | No |
 | [`prevalence/`](prevalence/) | The **multi-effect prevalence** analysis over τ-bench gold solutions (how many tasks cross an approval gate twice) | Python | No |
 | [`scripts/`](scripts/) | The static **mediation linter** (`mediation_lint.py`) | Python | No |
+
 Each folder has its own `README.md` with exact commands.
 
 ## Python package (use the gate from Python agents)
 
 The gate is language-independent (line-JSON over TCP). For Python-first
 frameworks it also ships as a PyO3 extension and a zero-build pure-Python
-client — see [`soundgate/README.md`](soundgate/README.md) and
+client. See [`soundgate/README.md`](soundgate/README.md) and
 `soundgate/python-bindings/`.
 
 ## What's committed as evidence
 
 Raw per-run JSONL (`*/results/`) and per-claim receipts
-(`soundgate/evidence/`, `formal/`) are checked in on purpose: they are the
-artifact. `reproduce.sh --audit-only` re-derives the paper's headline numbers
-from them.
+(`soundgate/evidence/`, `formal/`) are committed on purpose, because they are the evidence.
+`reproduce.sh --audit-only` derives the paper's main numbers from them again.
 
 ## Citation
 
+The paper is published in IEEE Access: <https://doi.org/10.1109/ACCESS.2026.3740448>.
+The preprint is on arXiv: <https://arxiv.org/abs/2607.14166>.
+
 ```bibtex
-@misc{khan2026soundgate,
-  title  = {Stop Means Stop: Measuring and Repairing the Enforcement Gap
-            in Agent-Framework Control Primitives},
-  author = {Khan, Sajjad},
-  year   = {2026},
-  note   = {Artifact: https://github.com/sajjadanwar0/soundgate-paper}
+@article{khan2026stop,
+  author  = {Khan, Sajjad},
+  title   = {Stop Means Stop: Measuring and Repairing the Enforcement Gap
+             in Agent-Framework Control Primitives},
+  journal = {IEEE Access},
+  volume  = {14},
+  pages   = {168675--168700},
+  year    = {2026},
+  doi     = {10.1109/ACCESS.2026.3740448}
 }
 ```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
